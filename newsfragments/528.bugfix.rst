@@ -1,0 +1,1 @@
+Normalize backslashes in package paths so ``PackagePath`` exposes consistent path components across platforms.

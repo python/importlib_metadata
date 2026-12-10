@@ -6,6 +6,7 @@ import unittest
 from importlib_metadata import (
     Distribution,
     PackageNotFoundError,
+    PackagePath,
     Prepared,
     distribution,
     entry_points,
@@ -30,6 +31,14 @@ class APITests(
     unittest.TestCase,
 ):
     version_pattern = r'\d+\.\d+(\.\d)?'
+
+    def test_package_path_normalizes_windows_separators(self):
+        path = PackagePath(r'pkg\module.py')
+
+        assert path.parts == ('pkg', 'module.py')
+        assert path.name == 'module.py'
+        assert path.parent == PackagePath('pkg')
+        assert path.suffix == '.py'
 
     def test_retrieves_version_of_self(self):
         pkg_version = version('egginfo-pkg')
