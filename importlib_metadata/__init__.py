@@ -425,6 +425,14 @@ class PackagePath(pathlib.PurePosixPath):
     size: int
     dist: IDistribution
 
+    def __new__(cls, *args):
+        args = tuple(os.fspath(arg).replace('\\', '/') for arg in args)
+        return super().__new__(cls, *args)
+
+    def __init__(self, *args):
+        args = tuple(os.fspath(arg).replace('\\', '/') for arg in args)
+        super().__init__(*args)
+
     def read_text(self, encoding: str = 'utf-8') -> str:
         return self.locate().read_text(encoding=encoding)
 
