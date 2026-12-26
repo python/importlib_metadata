@@ -421,6 +421,30 @@ class TestEntryPoints(unittest.TestCase):
             name='name', value='value', group='group'
         )
 
+    def test_name_lookup_stops_at_first_match(self):
+        visited = []
+
+        class TrackedEntryPoint(EntryPoint):
+            def matches(self, **params):
+                visited.append(self.value)
+                return super().matches(**params)
+
+        first, second = (
+            TrackedEntryPoint(name='name', value=value, group='group')
+            for value in ('first', 'second')
+        )
+        entries = importlib_metadata.EntryPoints((first, second))
+        assert entries['name'] is first
+        assert visited == ['first']
+
+    def test_name_lookup_respects_custom_selection(self):
+        class HiddenEntries(importlib_metadata.EntryPoints):
+            def select(self, **params):
+                return importlib_metadata.EntryPoints()
+
+        with self.assertRaises(KeyError):
+            HiddenEntries((self.ep,))['name']
+
     def test_entry_point_pickleable(self):
         revived = pickle.loads(pickle.dumps(self.ep))
         assert revived == self.ep

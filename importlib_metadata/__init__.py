@@ -373,8 +373,14 @@ class EntryPoints(tuple):
         """
         Get the EntryPoint in self matching name.
         """
+        # A subclass can customize lookup by overriding select.
+        matches = (
+            (ep for ep in self if ep.matches(name=name))
+            if type(self) is EntryPoints
+            else self.select(name=name)
+        )
         try:
-            return next(iter(self.select(name=name)))
+            return next(iter(matches))
         except StopIteration:
             raise KeyError(name)
 
